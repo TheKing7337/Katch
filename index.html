@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/assets/textures/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FPS Prototype</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="game-screen--menu-active">
+    <div id="main-menu" class="main-menu" aria-modal="true" role="dialog" aria-labelledby="main-menu-title">
+      <div class="main-menu__panel">
+        <h1 id="main-menu-title" class="main-menu__title">KATCH</h1>
+        <p class="main-menu__tagline">FPS prototype</p>
+        <div class="main-menu__actions">
+          <button id="main-menu-play" type="button" class="main-menu__btn main-menu__btn--primary">
+            Play
+          </button>
+          <button id="main-menu-settings" type="button" class="main-menu__btn main-menu__btn--secondary">
+            Settings
+          </button>
+          <button id="main-menu-editor" type="button" class="main-menu__btn main-menu__btn--secondary">
+            Map Editor
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-hud" class="game-hud">
+      <div class="game-hud__corner game-hud__corner--bl">
+        <div id="hud-health-panel" class="hud-panel hud-panel--health" aria-labelledby="hud-health-label">
+          <div class="hud-panel__row">
+            <span id="hud-health-label" class="hud-panel__label">Health</span>
+            <span id="hud-health-value" class="hud-panel__value">100 / 100</span>
+          </div>
+          <div
+            class="hud-bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+            aria-labelledby="hud-health-label"
+          >
+            <div id="hud-health-fill" class="hud-bar__fill hud-bar__fill--health"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-hud__corner game-hud__corner--tr game-hud__stack-tr">
+        <div id="kill-feed" class="kill-feed" aria-live="polite" aria-relevant="additions"></div>
+        <div id="hud-kills-panel" class="hud-panel hud-panel--stats">
+          <span class="hud-panel__label">Kills</span>
+          <span id="hud-kills-value" class="hud-stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="game-hud__corner game-hud__corner--br">
+        <div id="hud-ammo-panel" class="hud-panel hud-panel--ammo">
+          <div class="hud-panel__row hud-panel__row--spread">
+            <span class="hud-panel__label">Ammo</span>
+            <span class="hud-panel__hint"><kbd>R</kbd> reload</span>
+          </div>
+          <div class="hud-ammo-line">
+            <span id="hud-ammo-mag" class="hud-ammo-mag">30</span>
+            <span class="hud-ammo-sep" aria-hidden="true">/</span>
+            <span id="hud-ammo-reserve" class="hud-ammo-reserve">90</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="crosshair" class="crosshair" aria-hidden="true">
+      <span class="ch ch-top"></span>
+      <span class="ch ch-right"></span>
+      <span class="ch ch-bottom"></span>
+      <span class="ch ch-left"></span>
+    </div>
+
+    <div id="pause-menu" class="pause-menu" hidden aria-modal="true" role="dialog" aria-labelledby="pause-menu-title">
+      <div class="pause-menu__panel">
+        <h2 id="pause-menu-title" class="pause-menu__title">Paused</h2>
+        <p class="pause-menu__hint">Press <kbd>Esc</kbd> to resume</p>
+        <div class="pause-menu__actions">
+          <button id="pause-menu-resume" type="button" class="main-menu__btn main-menu__btn--primary">Resume</button>
+          <button id="pause-menu-settings" type="button" class="main-menu__btn main-menu__btn--secondary">
+            Settings
+          </button>
+          <button id="pause-menu-quit" type="button" class="main-menu__btn pause-menu__btn--quit">
+            Quit to Menu
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-overlay" class="settings-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="settings-title">
+      <div class="settings-overlay__panel">
+        <h2 id="settings-title" class="settings-overlay__title">Settings</h2>
+        <div class="settings-fields">
+          <div class="settings-field">
+            <div class="settings-field__head">
+              <label class="settings-field__label" for="settings-sensitivity">Mouse sensitivity</label>
+              <span id="settings-sensitivity-value" class="settings-field__value" aria-live="polite"></span>
+            </div>
+            <input
+              id="settings-sensitivity"
+              class="settings-field__slider"
+              type="range"
+              min="1"
+              max="100"
+              step="1"
+              value="50"
+              aria-describedby="settings-sensitivity-hint"
+            />
+            <p id="settings-sensitivity-hint" class="settings-field__hint">Higher = faster camera movement</p>
+          </div>
+          <div class="settings-field">
+            <div class="settings-field__head">
+              <label class="settings-field__label" for="settings-fov">Field of view</label>
+              <span id="settings-fov-value" class="settings-field__value" aria-live="polite"></span>
+            </div>
+            <input
+              id="settings-fov"
+              class="settings-field__slider"
+              type="range"
+              min="60"
+              max="120"
+              step="1"
+              value="75"
+            />
+          </div>
+          <div class="settings-field">
+            <div class="settings-field__head">
+              <label class="settings-field__label" for="settings-volume">Master volume</label>
+              <span id="settings-volume-value" class="settings-field__value" aria-live="polite"></span>
+            </div>
+            <input id="settings-volume" class="settings-field__slider" type="range" min="0" max="100" step="1" value="80" />
+          </div>
+        </div>
+        <button id="settings-close" type="button" class="main-menu__btn main-menu__btn--primary settings-overlay__done">
+          Done
+        </button>
+      </div>
+    </div>
+
+    <div id="death-overlay" class="death-overlay" hidden aria-live="polite">
+      <div class="death-overlay__panel">
+        <h1 class="death-overlay__title">You died</h1>
+        <p class="death-overlay__countdown-wrap">
+          Respawning in <span id="death-countdown" class="death-overlay__count">3</span>…
+        </p>
+      </div>
+    </div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

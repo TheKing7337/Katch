@@ -1,0 +1,327 @@
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div style="display:flex;height:620px;background:#1a1a2e;border-radius:8px;overflow:hidden;font-family:var(--font-sans)">
+  <canvas id="editorCanvas" style="flex:1;display:block;cursor:crosshair"></canvas>
+  <div style="width:250px;background:#0f0f1a;border-left:1px solid #333;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px">
+    <div style="color:#fff;font-size:13px;font-weight:500;letter-spacing:1px">MAP EDITOR</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+      <button id="modePlace" style="padding:6px;background:#2d5a27;color:#fff;border:none;border-radius:4px;font-size:11px;cursor:pointer">Place</button>
+      <button id="modeDelete" style="padding:6px;background:#1a1a2e;color:#aaa;border:1px solid #444;border-radius:4px;font-size:11px;cursor:pointer">Delete</button>
+      <button id="modeSelect" style="padding:6px;background:#1a1a2e;color:#aaa;border:1px solid #444;border-radius:4px;font-size:11px;cursor:pointer">Select</button>
+      <button id="modeSpawn" style="padding:6px;background:#1a1a2e;color:#aaa;border:1px solid #444;border-radius:4px;font-size:11px;cursor:pointer">Spawn</button>
+    </div>
+
+    <div id="brushPanel">
+      <div style="color:#aaa;font-size:11px;margin-bottom:4px;margin-top:2px">BRUSH</div>
+      <div style="margin-bottom:6px">
+        <div style="color:#777;font-size:10px;margin-bottom:2px">Color</div>
+        <input type="color" id="blockColor" value="#8b7355" style="width:100%;height:26px;border:none;background:none;cursor:pointer">
+      </div>
+      <div style="margin-bottom:6px">
+        <div style="color:#777;font-size:10px;margin-bottom:2px">Preset</div>
+        <select id="preset" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:4px;font-size:11px;border-radius:4px">
+          <option value="4,0.5,4">Floor (4×0.5×4)</option>
+          <option value="2,4,2">Wall (2×4×2)</option>
+          <option value="1,6,1">Pillar (1×6×1)</option>
+          <option value="4,1,4">Platform (4×1×4)</option>
+          <option value="2,2,2">Block (2×2×2)</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:6px">
+        <div><div style="color:#777;font-size:10px;margin-bottom:2px">W</div><input type="number" id="bw" value="4" min="0.25" max="16" step="0.25" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+        <div><div style="color:#777;font-size:10px;margin-bottom:2px">H</div><input type="number" id="bh" value="0.5" min="0.25" max="16" step="0.25" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+        <div><div style="color:#777;font-size:10px;margin-bottom:2px">D</div><input type="number" id="bd" value="4" min="0.25" max="16" step="0.25" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+      </div>
+      <div><div style="color:#777;font-size:10px;margin-bottom:2px">Y offset</div><input type="number" id="yoffset" value="0" min="0" max="32" step="0.5" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+    </div>
+
+    <div id="selectPanel" style="display:none">
+      <div style="color:#aaa;font-size:11px;margin-bottom:4px">SELECTED BLOCK</div>
+      <div id="noSelection" style="color:#555;font-size:11px;font-style:italic">Click a block to select it</div>
+      <div id="transformControls" style="display:none">
+        <div style="color:#777;font-size:10px;margin-bottom:4px;margin-top:2px">POSITION</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:8px">
+          <div><div style="color:#777;font-size:10px;margin-bottom:2px">X</div><input type="number" id="selX" step="0.5" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+          <div><div style="color:#777;font-size:10px;margin-bottom:2px">Y</div><input type="number" id="selY" step="0.25" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+          <div><div style="color:#777;font-size:10px;margin-bottom:2px">Z</div><input type="number" id="selZ" step="0.5" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+        </div>
+        <div style="color:#777;font-size:10px;margin-bottom:4px">SIZE</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:8px">
+          <div><div style="color:#777;font-size:10px;margin-bottom:2px">W</div><input type="number" id="selW" min="0.25" max="32" step="0.25" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+          <div><div style="color:#777;font-size:10px;margin-bottom:2px">H</div><input type="number" id="selH" min="0.25" max="32" step="0.25" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+          <div><div style="color:#777;font-size:10px;margin-bottom:2px">D</div><input type="number" id="selD" min="0.25" max="32" step="0.25" style="width:100%;background:#1a1a2e;color:#fff;border:1px solid #444;padding:3px;font-size:11px;border-radius:4px"></div>
+        </div>
+        <div style="color:#777;font-size:10px;margin-bottom:4px">ROTATION (Y axis °)</div>
+        <input type="range" id="selRot" min="0" max="360" step="15" value="0" style="width:100%;margin-bottom:2px">
+        <div style="color:#aaa;font-size:11px;text-align:center;margin-bottom:8px" id="rotLabel">0°</div>
+        <div style="color:#777;font-size:10px;margin-bottom:4px">COLOR</div>
+        <input type="color" id="selColor" style="width:100%;height:26px;border:none;background:none;cursor:pointer;margin-bottom:8px">
+        <button id="btnApply" style="width:100%;padding:7px;background:#1a4a8a;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;margin-bottom:4px">Apply changes</button>
+        <button id="btnDuplicate" style="width:100%;padding:7px;background:#2a3a2a;color:#8f8;border:none;border-radius:4px;font-size:12px;cursor:pointer;margin-bottom:4px">Duplicate</button>
+        <button id="btnDeleteSel" style="width:100%;padding:7px;background:#3a1a1a;color:#f88;border:none;border-radius:4px;font-size:12px;cursor:pointer">Delete block</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid #333;padding-top:8px;display:flex;flex-direction:column;gap:5px">
+      <div style="color:#aaa;font-size:11px;margin-bottom:2px">SPAWNS <span id="spawnCount" style="color:#666">0 / 8</span></div>
+      <button id="btnExport" style="padding:6px;background:#1a3a5c;color:#fff;border:none;border-radius:4px;font-size:11px;cursor:pointer">Export map.json</button>
+      <button id="btnImport" style="padding:6px;background:#1a1a2e;color:#aaa;border:1px solid #444;border-radius:4px;font-size:11px;cursor:pointer">Import map.json</button>
+      <button id="btnClear" style="padding:6px;background:#3a1a1a;color:#f88;border:none;border-radius:4px;font-size:11px;cursor:pointer">Clear all</button>
+      <input type="file" id="fileInput" accept=".json" style="display:none">
+    </div>
+    <div style="color:#555;font-size:10px;line-height:1.5">Drag=pan · Right drag=orbit · Scroll=zoom</div>
+    <div style="color:#555;font-size:10px" id="blockCount">Blocks: 0</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('editorCanvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1a2e);
+const cw = canvas.parentElement.clientWidth - 250, ch = 620;
+renderer.setSize(cw, ch);
+const camera = new THREE.PerspectiveCamera(60, cw/ch, 0.1, 500);
+camera.position.set(0,18,22); camera.lookAt(0,0,0);
+scene.add(new THREE.AmbientLight(0xffffff,0.6));
+const sun = new THREE.DirectionalLight(0xffffff,0.9); sun.position.set(20,40,20); scene.add(sun);
+scene.add(new THREE.GridHelper(60,30,0x334,0x223));
+
+const blocks=[], spawns=[];
+let mode='place', selectedBlock=null;
+
+const previewMesh = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshStandardMaterial({color:0x4488ff,transparent:true,opacity:0.45,depthWrite:false}));
+scene.add(previewMesh); previewMesh.visible=false;
+
+const selectionBox = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:0x00aaff,wireframe:true}));
+scene.add(selectionBox); selectionBox.visible=false;
+
+function setMode(m) {
+  mode=m;
+  if(m!=='select') { deselect(); }
+  document.getElementById('brushPanel').style.display = (m==='place'||m==='spawn') ? 'block':'none';
+  document.getElementById('selectPanel').style.display = m==='select' ? 'block':'none';
+  canvas.style.cursor = m==='select' ? 'pointer' : 'crosshair';
+  const btns = {place:'#2d5a27',delete:'#5a2727',select:'#1a3a6a',spawn:'#5a4a10'};
+  ['place','delete','select','spawn'].forEach(id => {
+    const el = document.getElementById('mode'+id.charAt(0).toUpperCase()+id.slice(1));
+    el.style.background = m===id ? btns[id] : '#1a1a2e';
+    el.style.color = m===id ? '#fff' : '#aaa';
+    el.style.border = m===id ? 'none' : '1px solid #444';
+  });
+}
+['Place','Delete','Select','Spawn'].forEach(n=>document.getElementById('mode'+n).addEventListener('click',()=>setMode(n.toLowerCase())));
+
+document.getElementById('preset').addEventListener('change', e=>{
+  const [w,h,d]=e.target.value.split(',');
+  document.getElementById('bw').value=w; document.getElementById('bh').value=h; document.getElementById('bd').value=d;
+  updatePreviewGeom();
+});
+['bw','bh','bd'].forEach(id=>document.getElementById(id).addEventListener('input',updatePreviewGeom));
+function updatePreviewGeom(){
+  const w=parseFloat(document.getElementById('bw').value)||1, h=parseFloat(document.getElementById('bh').value)||1, d=parseFloat(document.getElementById('bd').value)||1;
+  previewMesh.geometry.dispose(); previewMesh.geometry=new THREE.BoxGeometry(w,h,d);
+}
+
+const raycaster=new THREE.Raycaster(), mouse=new THREE.Vector2(), groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function getGridPos(e){
+  const rect=canvas.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const pt=new THREE.Vector3();
+  raycaster.ray.intersectPlane(groundPlane,pt);
+  return pt;
+}
+function getBlockUnderMouse(e){
+  const rect=canvas.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(blocks.map(b=>b.mesh));
+  return hits.length>0 ? blocks.find(b=>b.mesh===hits[0].object) : null;
+}
+
+function addBlock(bx,by,bz,bw,bh,bd,color,rotY=0){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd), new THREE.MeshStandardMaterial({color:new THREE.Color(color)}));
+  mesh.position.set(bx,by+bh/2,bz); mesh.rotation.y=rotY*Math.PI/180;
+  scene.add(mesh);
+  blocks.push({mesh,x:bx,y:by,z:bz,w:bw,h:bh,d:bd,color,rotY});
+  document.getElementById('blockCount').textContent=`Blocks: ${blocks.length}`;
+  return blocks[blocks.length-1];
+}
+
+function deselect(){
+  selectedBlock=null; selectionBox.visible=false;
+  document.getElementById('noSelection').style.display='block';
+  document.getElementById('transformControls').style.display='none';
+}
+
+function selectBlock(b){
+  selectedBlock=b;
+  document.getElementById('noSelection').style.display='none';
+  document.getElementById('transformControls').style.display='block';
+  document.getElementById('selX').value=b.x;
+  document.getElementById('selY').value=b.y;
+  document.getElementById('selZ').value=b.z;
+  document.getElementById('selW').value=b.w;
+  document.getElementById('selH').value=b.h;
+  document.getElementById('selD').value=b.d;
+  document.getElementById('selRot').value=b.rotY||0;
+  document.getElementById('rotLabel').textContent=(b.rotY||0)+'°';
+  document.getElementById('selColor').value=b.color;
+  updateSelectionBox(b);
+}
+
+function updateSelectionBox(b){
+  selectionBox.visible=true;
+  selectionBox.geometry.dispose();
+  selectionBox.geometry=new THREE.BoxGeometry(b.w+0.08,b.h+0.08,b.d+0.08);
+  selectionBox.position.copy(b.mesh.position);
+  selectionBox.rotation.y=b.mesh.rotation.y;
+}
+
+document.getElementById('selRot').addEventListener('input',e=>{
+  document.getElementById('rotLabel').textContent=e.target.value+'°';
+  if(selectedBlock){ selectedBlock.mesh.rotation.y=parseFloat(e.target.value)*Math.PI/180; selectionBox.rotation.y=selectedBlock.mesh.rotation.y; }
+});
+
+document.getElementById('btnApply').addEventListener('click',()=>{
+  if(!selectedBlock) return;
+  const b=selectedBlock;
+  const nx=parseFloat(document.getElementById('selX').value);
+  const ny=parseFloat(document.getElementById('selY').value);
+  const nz=parseFloat(document.getElementById('selZ').value);
+  const nw=parseFloat(document.getElementById('selW').value);
+  const nh=parseFloat(document.getElementById('selH').value);
+  const nd=parseFloat(document.getElementById('selD').value);
+  const nr=parseFloat(document.getElementById('selRot').value);
+  const nc=document.getElementById('selColor').value;
+  b.x=nx; b.y=ny; b.z=nz; b.w=nw; b.h=nh; b.d=nd; b.rotY=nr; b.color=nc;
+  b.mesh.geometry.dispose(); b.mesh.geometry=new THREE.BoxGeometry(nw,nh,nd);
+  b.mesh.material.color.set(nc);
+  b.mesh.position.set(nx,ny+nh/2,nz);
+  b.mesh.rotation.y=nr*Math.PI/180;
+  updateSelectionBox(b);
+});
+
+document.getElementById('btnDuplicate').addEventListener('click',()=>{
+  if(!selectedBlock) return;
+  const b=selectedBlock;
+  const nb=addBlock(b.x+b.w,b.y,b.z,b.w,b.h,b.d,b.color,b.rotY);
+  selectBlock(nb);
+});
+
+document.getElementById('btnDeleteSel').addEventListener('click',()=>{
+  if(!selectedBlock) return;
+  const idx=blocks.indexOf(selectedBlock);
+  if(idx>=0){ scene.remove(blocks[idx].mesh); blocks.splice(idx,1); document.getElementById('blockCount').textContent=`Blocks: ${blocks.length}`; }
+  deselect();
+});
+
+let isDragging=false,lastMX=0,lastMY=0,rightDrag=false;
+let camTheta=0.6,camPhi=1.1,camDist=30,camTarget=new THREE.Vector3(0,0,0);
+
+canvas.addEventListener('mousedown',e=>{isDragging=false;lastMX=e.clientX;lastMY=e.clientY;rightDrag=e.button===2;canvas.addEventListener('mousemove',onDrag);});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('mouseup',()=>{canvas.removeEventListener('mousemove',onDrag);setTimeout(()=>isDragging=false,10);});
+
+function onDrag(e){
+  const dx=e.clientX-lastMX,dy=e.clientY-lastMY;
+  if(Math.abs(dx)+Math.abs(dy)>3) isDragging=true;
+  if(rightDrag){ camTheta-=dx*0.005; camPhi=Math.max(0.08,Math.min(1.55,camPhi-dy*0.005)); }
+  else{ const r=new THREE.Vector3(Math.cos(camTheta),0,-Math.sin(camTheta)),f=new THREE.Vector3(Math.sin(camTheta),0,Math.cos(camTheta)); camTarget.addScaledVector(r,-dx*0.05); camTarget.addScaledVector(f,dy*0.05); }
+  lastMX=e.clientX;lastMY=e.clientY;updateCamera();
+}
+canvas.addEventListener('wheel',e=>{camDist=Math.max(4,Math.min(80,camDist+e.deltaY*0.05));updateCamera();});
+function updateCamera(){
+  camera.position.x=camTarget.x+camDist*Math.sin(camTheta)*Math.sin(camPhi);
+  camera.position.y=camTarget.y+camDist*Math.cos(camPhi);
+  camera.position.z=camTarget.z+camDist*Math.cos(camTheta)*Math.sin(camPhi);
+  camera.lookAt(camTarget);
+}
+updateCamera();
+
+canvas.addEventListener('click',e=>{
+  if(isDragging) return;
+  if(mode==='select'){
+    const b=getBlockUnderMouse(e);
+    if(b) selectBlock(b); else deselect();
+    return;
+  }
+  if(mode==='delete'){
+    const b=getBlockUnderMouse(e);
+    if(b){ const idx=blocks.indexOf(b); scene.remove(b.mesh); blocks.splice(idx,1); document.getElementById('blockCount').textContent=`Blocks: ${blocks.length}`; }
+    return;
+  }
+  if(mode==='spawn'){
+    if(spawns.length>=8) return;
+    const pt=getGridPos(e); if(!pt) return;
+    const geo=new THREE.ConeGeometry(0.4,1.2,6);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xffcc00}));
+    mesh.position.set(Math.round(pt.x/2)*2,1.0,Math.round(pt.z/2)*2);
+    scene.add(mesh); spawns.push({mesh,x:mesh.position.x,y:0,z:mesh.position.z});
+    document.getElementById('spawnCount').textContent=`${spawns.length} / 8`;
+    return;
+  }
+  if(mode==='place'){
+    const pt=getGridPos(e); if(!pt) return;
+    const bw=parseFloat(document.getElementById('bw').value)||1;
+    const bh=parseFloat(document.getElementById('bh').value)||1;
+    const bd=parseFloat(document.getElementById('bd').value)||1;
+    const yOff=parseFloat(document.getElementById('yoffset').value)||0;
+    const color=document.getElementById('blockColor').value;
+    const sx=Math.round(pt.x/2)*2, sz=Math.round(pt.z/2)*2;
+    addBlock(sx,yOff,sz,bw,bh,bd,color,0);
+  }
+});
+
+canvas.addEventListener('mousemove',e=>{
+  if(isDragging||mode==='delete'||mode==='select'){ previewMesh.visible=false; return; }
+  const pt=getGridPos(e); if(!pt){ previewMesh.visible=false; return; }
+  previewMesh.visible=true;
+  const bh=parseFloat(document.getElementById('bh').value)||1;
+  const yOff=parseFloat(document.getElementById('yoffset').value)||0;
+  const sx=Math.round(pt.x/2)*2, sz=Math.round(pt.z/2)*2;
+  previewMesh.position.set(sx,yOff+bh/2,sz);
+  previewMesh.material.color.set(mode==='spawn'?0xffcc00:0x4488ff);
+});
+canvas.addEventListener('mouseleave',()=>{ previewMesh.visible=false; });
+
+document.getElementById('btnExport').addEventListener('click',()=>{
+  const data={blocks:blocks.map(b=>({x:b.x,y:b.y,z:b.z,w:b.w,h:b.h,d:b.d,color:b.color,rotY:b.rotY||0})),spawnPoints:spawns.map(s=>({x:s.x,y:s.y,z:s.z}))};
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})); a.download='map.json'; a.click();
+});
+document.getElementById('btnImport').addEventListener('click',()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change',e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      blocks.forEach(b=>scene.remove(b.mesh)); blocks.length=0;
+      spawns.forEach(s=>scene.remove(s.mesh)); spawns.length=0;
+      deselect();
+      (data.blocks||[]).forEach(b=>addBlock(b.x,b.y||0,b.z,b.w,b.h,b.d,b.color||'#8b7355',b.rotY||0));
+      (data.spawnPoints||[]).forEach(s=>{
+        const mesh=new THREE.Mesh(new THREE.ConeGeometry(0.4,1.2,6),new THREE.MeshStandardMaterial({color:0xffcc00}));
+        mesh.position.set(s.x,1,s.z); scene.add(mesh); spawns.push({mesh,x:s.x,y:0,z:s.z});
+      });
+      document.getElementById('spawnCount').textContent=`${spawns.length} / 8`;
+    }catch(err){alert('Invalid map file');}
+  };
+  reader.readAsText(file);
+});
+document.getElementById('btnClear').addEventListener('click',()=>{
+  if(!confirm('Clear everything?')) return;
+  blocks.forEach(b=>scene.remove(b.mesh)); blocks.length=0;
+  spawns.forEach(s=>scene.remove(s.mesh)); spawns.length=0;
+  deselect();
+  document.getElementById('blockCount').textContent='Blocks: 0';
+  document.getElementById('spawnCount').textContent='0 / 8';
+});
+
+function animate(){ requestAnimationFrame(animate); renderer.render(scene,camera); }
+animate();
+</script>
